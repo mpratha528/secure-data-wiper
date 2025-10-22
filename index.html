@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Secure Data Wiper</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="overlay">
+  <h1 class="glitch" data-text="Secure Data Wiper">Secure Data Wiper</h1>
+  <label for="password">Enter Password to Proceed:</label>
+  <input type="password" id="password" placeholder="Password" autocomplete="off" />
+  <button id="loginBtn" class="glow-btn">Unlock</button>
+
+  <div id="wiperUI" class="hidden">
+    <button id="fileSelectBtn" class="wipe-btn glow-btn">Select File to Wipe</button>
+    <input type="file" id="fileInput" style="display:none" />
+    <div id="fileName" style="margin-top:10px; font-family: monospace;"></div>
+
+    <button class="wipe-btn glow-btn" id="singlePassBtn" disabled>Start Single Pass</button>
+    <button class="wipe-btn glow-btn" id="dod3PassBtn" disabled>Start DoD 3-Pass</button>
+    <button class="wipe-btn glow-btn" id="gutmannBtn" disabled>Start Gutmann 35-Pass</button>
+    <button class="wipe-btn glow-btn" id="cryptoBtn" disabled>Start Cryptographic Erase</button>
+
+    <div id="log" aria-live="polite"></div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
