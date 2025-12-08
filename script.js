@@ -1,132 +1,157 @@
-const passwordInput = document.getElementById('password');
-const loginBtn = document.getElementById('loginBtn');
-const wiperUI = document.getElementById('wiperUI');
-const logArea = document.getElementById('log');
+const { ipcRenderer } = require('electron');
 
-const fileSelectBtn = document.getElementById('fileSelectBtn');
-const fileInput = document.getElementById('fileInput');
-const fileNameDisplay = document.getElementById('fileName');
+const CORRECT_PASSWORD = "root";          // console lock
+const VALID_LICENSE_KEY = "PRATHAM-299";  // jo tum WhatsApp se doge
+let isProUnlocked = false;
 
+let selectedFilePaths = [];
+
+// DOM refs
+const masterPasswordInput = document.getElementById('masterPassword');
+const unlockBtn = document.getElementById('unlockBtn');
+const mainSection = document.getElementById('mainSection');
+const selectFileBtn = document.getElementById('selectFileBtn');
+const selectedFileLabel = document.getElementById('selectedFileLabel');
 const singlePassBtn = document.getElementById('singlePassBtn');
-const dod3PassBtn = document.getElementById('dod3PassBtn');
+const dodBtn = document.getElementById('dodBtn');
 const gutmannBtn = document.getElementById('gutmannBtn');
 const cryptoBtn = document.getElementById('cryptoBtn');
+const logArea = document.getElementById('logArea');
 
-const validPassword = "iloveyou";
+const proModal = document.getElementById('proModal');
+const closeProModal = document.getElementById('closeProModal');
 
-let selectedFileName = null;
-let selectedFileSize = null;
+const licenseModal = document.getElementById('licenseModal');
+const openLicenseBtn = document.getElementById('openLicenseBtn');
+const closeLicenseModal = document.getElementById('closeLicenseModal');
+const saveLicenseBtn = document.getElementById('saveLicenseBtn');
+const licenseInput = document.getElementById('licenseInput');
+const licenseStatus = document.getElementById('licenseStatus');
 
-function log(text, type = 'normal') {
-  const span = document.createElement('span');
-  if(type === 'info') span.classList.add('info');
-  else if(type === 'error') span.classList.add('error');
-  span.textContent = text + "\n";
-  logArea.appendChild(span);
+function log(message) {
+  const stamp = new Date().toLocaleTimeString();
+  logArea.value += `[${stamp}] ${message}\n`;
   logArea.scrollTop = logArea.scrollHeight;
 }
 
-function clearLog() {
-  logArea.textContent = '';
-}
-
-function pause(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-// Typing effect for log lines with slight delays
-async function typeLog(lines) {
-  for(let line of lines) {
-    await pause(150);
-    log(line);
+// Unlock console
+unlockBtn.addEventListener('click', () => {
+  const entered = masterPasswordInput.value.trim();
+  if (entered === CORRECT_PASSWORD) {
+    log("Access granted. Console unlocked.");
+    mainSection.classList.remove('hidden');
+    masterPasswordInput.disabled = true;
+    unlockBtn.disabled = true;
+  } else {
+    log("Incorrect password attempt blocked.");
+    alert("Wrong password.");
   }
-}
+});
 
-function enableWipeButtons(enable) {
-  singlePassBtn.disabled = !enable;
-  dod3PassBtn.disabled = !enable;
-  gutmannBtn.disabled = !enable;
-  cryptoBtn.disabled = !enable;
-}
+// File selection
+selectFileBtn.addEventListener('click', async () => {
+  const filePaths = await ipcRenderer.invoke('open-file-dialog');
+  if (filePaths && filePaths.length > 0) {
+    selectedFilePaths = filePaths;
+    selectedFileLabel.textContent = filePaths.join(' | ');
+    log(`Selected ${filePaths.length} file(s).`);
+  } else {
+    log("File selection cancelled.");
+  }
+});
 
-async function simulateWipe(type) {
-  if(!selectedFileName){
-    alert("Please select a file first!");
+// Generic free wipe runner
+async function runFreeWipe(wipeType) {
+  if (!selectedFilePaths || selectedFilePaths.length === 0) {
+    alert("Please select at least one file first.");
     return;
   }
 
-  clearLog();
-  log(`Starting ${type} wipe on file: ${selectedFileName} (${(selectedFileSize/1024).toFixed(2)} KB)`, 'info');
+  log(`Starting ${wipeType} wipe for ${selectedFilePaths.length} file(s)...`);
 
-  if(type === "Single Pass") {
-    await typeLog([
-      "Writing zeros to entire file...",
-      "Verifying...",
-      "Wipe Complete."
-    ]);
-  } else if(type === "DoD 3-Pass") {
-    const steps = [
-      "Pass 1: Overwriting with 0xFF pattern...",
-      "Pass 2: Overwriting with 0x00 pattern...",
-      "Pass 3: Overwriting with random pattern...",
-      "Verifying passes...",
-      "Wipe Complete."
-    ];
-    await typeLog(steps);
-  } else if(type === "Gutmann 35-Pass") {
-    let steps = [];
-    for(let i=1; i<=35; i++){
-      steps.push(`Pass ${i}: Writing complex pattern to obscure data...`);
-    }
-    steps.push("Verifying all passes...");
-    steps.push("Wipe Complete.");
-    await typeLog(steps);
-  } else if(type === "Cryptographic Erase") {
-    await typeLog([
-      "Encrypting file data with secure keys...",
-      "Deleting encryption keys irreversibly...",
-      "Wipe Complete."
-    ]);
+  const results = await ipcRenderer.invoke('wipe-and-delete', selectedFilePaths, wipeType);
+
+  let successCount = 0;
+  for (const r of results) {
+    log(r.message);
+    if (r.success) successCount++;
   }
+
+  alert(`${wipeType} completed. ${successCount}/${results.length} files wiped.`);
+  selectedFilePaths = [];
+  selectedFileLabel.textContent = "No files selected";
 }
 
-loginBtn.addEventListener('click', () => {
-  if(passwordInput.value === validPassword) {
-    passwordInput.disabled = true;
-    loginBtn.disabled = true;
-    wiperUI.classList.remove('hidden');
-    log("Access granted. Please select a file to wipe.", 'info');
+// Generic pro wipe runner
+async function runProWipe(wipeType) {
+  if (!isProUnlocked) {
+    openProModal();
+    return;
+  }
+
+  if (!selectedFilePaths || selectedFilePaths.length === 0) {
+    alert("Please select at least one file first.");
+    return;
+  }
+
+  log(`(PRO) Starting ${wipeType} wipe for ${selectedFilePaths.length} file(s)...`);
+
+  const results = await ipcRenderer.invoke('wipe-and-delete', selectedFilePaths, wipeType);
+
+  let successCount = 0;
+  for (const r of results) {
+    log(r.message);
+    if (r.success) successCount++;
+  }
+
+  alert(`${wipeType} completed. ${successCount}/${results.length} files wiped.`);
+  selectedFilePaths = [];
+  selectedFileLabel.textContent = "No files selected";
+}
+
+// Button bindings
+singlePassBtn.addEventListener('click', () => runFreeWipe('Single Pass'));
+dodBtn.addEventListener('click', () => runFreeWipe('DoD 3-Pass'));
+gutmannBtn.addEventListener('click', () => runProWipe('Gutmann 35-Pass'));
+cryptoBtn.addEventListener('click', () => runProWipe('Cryptographic Erase'));
+
+// Modal controls
+function openProModal() {
+  proModal.classList.remove('hidden');
+}
+function closePro() {
+  proModal.classList.add('hidden');
+}
+closeProModal.addEventListener('click', closePro);
+
+openLicenseBtn.addEventListener('click', () => {
+  licenseStatus.textContent = "";
+  licenseInput.value = "";
+  licenseModal.classList.remove('hidden');
+});
+
+closeLicenseModal.addEventListener('click', () => {
+  licenseModal.classList.add('hidden');
+});
+
+// Save / verify license
+saveLicenseBtn.addEventListener('click', () => {
+  const entered = licenseInput.value.trim();
+  if (!entered) {
+    licenseStatus.style.color = "#ff7676";
+    licenseStatus.textContent = "Please enter a license key.";
+    return;
+  }
+
+  if (entered === VALID_LICENSE_KEY) {
+    isProUnlocked = true;
+    licenseStatus.style.color = "#7dffb0";
+    licenseStatus.textContent = "License verified. Pro features unlocked!";
+    setTimeout(() => {
+      licenseModal.classList.add('hidden');
+    }, 800);
   } else {
-    alert("Incorrect password, try again.");
-    passwordInput.value = '';
-    passwordInput.focus();
+    licenseStatus.style.color = "#ff7676";
+    licenseStatus.textContent = "Invalid key. Check WhatsApp message and try again.";
   }
 });
-
-fileSelectBtn.addEventListener('click', () => {
-  fileInput.value = ''; // reset to allow re-select
-  fileInput.click();
-});
-
-fileInput.addEventListener('change', () => {
-  if(fileInput.files.length > 0){
-    selectedFileName = fileInput.files[0].name;
-    selectedFileSize = fileInput.files[0].size;
-    fileNameDisplay.textContent = `Selected file: ${selectedFileName} (${(selectedFileSize/1024).toFixed(2)} KB)`;
-    enableWipeButtons(true);
-    log(`File "${selectedFileName}" selected. Ready to wipe.`, 'info');
-  } else {
-    selectedFileName = null;
-    selectedFileSize = null;
-    fileNameDisplay.textContent = '';
-    enableWipeButtons(false);
-    log("File selection cleared.", 'error');
-  }
-});
-
-singlePassBtn.addEventListener('click', () => simulateWipe("Single Pass"));
-dod3PassBtn.addEventListener('click', () => simulateWipe("DoD 3-Pass"));
-gutmannBtn.addEventListener('click', () => simulateWipe("Gutmann 35-Pass"));
-cryptoBtn.addEventListener('click', () => simulateWipe("Cryptographic Erase"));
-
-enableWipeButtons(false);
