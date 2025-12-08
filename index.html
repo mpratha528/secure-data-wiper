@@ -1,31 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Secure Data Wiper</title>
-<link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8" />
+  <title>Secure Data Wiper</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<div class="overlay">
-  <h1 class="glitch" data-text="Secure Data Wiper">Secure Data Wiper</h1>
-  <label for="password">Enter Password to Proceed:</label>
-  <input type="password" id="password" placeholder="Password" autocomplete="off" />
-  <button id="loginBtn" class="glow-btn">Unlock</button>
+  <div class="bg-orbit"></div>
+  <div class="bg-orbit second"></div>
 
-  <div id="wiperUI" class="hidden">
-    <button id="fileSelectBtn" class="wipe-btn glow-btn">Select File to Wipe</button>
-    <input type="file" id="fileInput" style="display:none" />
-    <div id="fileName" style="margin-top:10px; font-family: monospace;"></div>
+  <div class="overlay">
+    <h1 class="glitch">SECURE DATA WIPER</h1>
+    <p class="subtitle">Free basic wipes. Pro grade destruction with license.</p>
 
-    <button class="wipe-btn glow-btn" id="singlePassBtn" disabled>Start Single Pass</button>
-    <button class="wipe-btn glow-btn" id="dod3PassBtn" disabled>Start DoD 3-Pass</button>
-    <button class="wipe-btn glow-btn" id="gutmannBtn" disabled>Start Gutmann 35-Pass</button>
-    <button class="wipe-btn glow-btn" id="cryptoBtn" disabled>Start Cryptographic Erase</button>
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <span class="badge-free">FREE</span>
+      <span class="divider-dot"></span>
+      <span class="badge-pro">PRO FEATURES LOCKED</span>
+      <button id="openLicenseBtn" class="mini-link">Have license key?</button>
+    </div>
 
-    <div id="log" aria-live="polite"></div>
+    <!-- Lock screen -->
+    <div id="lockSection">
+      <label for="masterPassword">Master Password</label>
+      <input type="password" id="masterPassword" placeholder="Enter master key" />
+      <button id="unlockBtn" class="glow-btn">Unlock Console</button>
+    </div>
+
+    <!-- Main actions -->
+    <div id="mainSection" class="hidden">
+      <label>Selected files</label>
+      <div id="selectedFileLabel">No files selected</div>
+
+      <button id="selectFileBtn" class="glow-btn">
+        Select Files
+      </button>
+
+      <div class="section-heading">
+        <span>Free wipes</span>
+        <span class="tag-free">Included</span>
+      </div>
+      <div class="button-row">
+        <button id="singlePassBtn" class="glow-btn wipe-btn">
+          Single Pass
+        </button>
+        <button id="dodBtn" class="glow-btn wipe-btn">
+          DoD 3‑Pass
+        </button>
+      </div>
+
+      <div class="section-heading">
+        <span>Pro wipes</span>
+        <span class="tag-pro">Requires License</span>
+      </div>
+      <div class="button-row">
+        <button id="gutmannBtn" class="glow-btn wipe-btn pro-locked">
+          <span class="lock-icon">🔒</span> Gutmann 35‑Pass
+        </button>
+        <button id="cryptoBtn" class="glow-btn wipe-btn pro-locked">
+          <span class="lock-icon">🔒</span> Cryptographic Erase
+        </button>
+      </div>
+
+      <textarea id="logArea" readonly placeholder="Wipe logs will appear here..."></textarea>
+    </div>
   </div>
-</div>
-<script src="script.js"></script>
+
+  <!-- PRO MODAL -->
+  <div id="proModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Unlock Pro Wipes</h2>
+      <p class="modal-sub">
+        Get lifetime access to <strong>Gutmann 35‑Pass</strong> and
+        <strong>Cryptographic Erase</strong> for a one‑time fee.
+      </p>
+
+      <div class="price-box">
+        <span class="price-main">₹299</span>
+        <span class="price-tag">One time • Lifetime license</span>
+      </div>
+
+      <div class="payment-box">
+        <p class="label">Step 1 – Pay via UPI</p>
+        <div class="upi-line">
+          <span class="upi-id">8376986424@fam</span>
+          <span class="copy-hint">(Send payment using any UPI app)</span>
+        </div>
+        <p class="label">Step 2 – Share screenshot on WhatsApp</p>
+        <div class="upi-line">
+          <span class="wa-id">WhatsApp: 8376986424</span>
+          <span class="copy-hint">You will receive your license key manually.</span>
+        </div>
+      </div>
+
+      <p class="tiny-note">
+        For security: license keys are generated and verified manually by the developer.
+        Never share your key publicly.
+      </p>
+
+      <button id="closeProModal" class="glow-btn modal-btn">Close</button>
+    </div>
+  </div>
+
+  <!-- LICENSE MODAL -->
+  <div id="licenseModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Enter License Key</h2>
+      <p class="modal-sub">
+        Paste the license key you received on WhatsApp after payment.
+      </p>
+      <input type="password" id="licenseInput" placeholder="XXXX‑XXXX‑XXXX" />
+      <button id="saveLicenseBtn" class="glow-btn modal-btn">Activate Pro</button>
+      <button id="closeLicenseModal" class="flat-btn modal-btn">Cancel</button>
+      <p id="licenseStatus" class="license-status"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
